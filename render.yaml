@@ -1,0 +1,22 @@
+services:
+  # User Service
+  - type: web
+    name: book-haven-user
+    runtime: static
+    buildCommand: cd fe-user && npm install && npm run build
+    staticPublishPath: ./fe-user/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+  # Admin Service  
+  - type: web
+    name: book-haven-admin
+    runtime: static
+    buildCommand: cd fe-admin && npm install && npm run build
+    staticPublishPath: ./fe-admin/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

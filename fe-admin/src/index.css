@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Làm thanh cuộn mỏng và đổi màu tiệp với giao diện tối */
+.overflow-y-auto::-webkit-scrollbar {
+    width: 6px; /* Làm cho thanh cuộn ốm lại */
+}
+
+.overflow-y-auto::-webkit-scrollbar-track {
+    background: transparent; /* Làm trong suốt phần rãnh trượt */
+}
+
+.overflow-y-auto::-webkit-scrollbar-thumb {
+    background-color: #334155; /* Màu xám slate tiệp với nền */
+    border-radius: 10px; /* Bo tròn hai đầu cho mềm mại */
+}
+
+.overflow-y-auto::-webkit-scrollbar-thumb:hover {
+    background-color: #475569; /* Sáng lên một xíu khi di chuột vào */
+}

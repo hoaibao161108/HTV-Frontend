@@ -1,0 +1,36 @@
+<!-- fe-user/public/404.html -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Haven</title>
+  <script>
+    // Lấy đường dẫn hiện tại
+    const path = window.location.pathname;
+    
+    // Nếu là /admin hoặc /admin/*
+    if (path.startsWith('/admin')) {
+      let adminPath = path.replace('/admin', '');
+      if (!adminPath || adminPath === '/') adminPath = '/dashboard';
+      window.location.href = `https://book-haven-81qo.onrender.com${adminPath}`;
+    } else {
+      // Nếu không phải admin, redirect về index để React Router xử lý
+      window.location.href = '/';
+    }
+  </script>
+</head>
+<body>
+  <div style="display: flex; justify-content: center; align-items: center; height: 100vh; font-family: Arial, sans-serif;">
+    <div style="text-align: center;">
+      <div class="spinner" style="width: 40px; height: 40px; border: 3px solid #f3f3f3; border-top-color: #ef4444; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 20px;"></div>
+      <p>Đang chuyển hướng...</p>
+    </div>
+    <style>
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
+  </div>
+</body>
+</html>

@@ -1,0 +1,205 @@
+.home {
+  background-color: #FBEFEF;
+}
+
+/* Hero Section */
+.hero-section {
+  background: linear-gradient(135deg, #FDECEC 0%, #FFE4E6 40%, #FFF5F3 100%);
+  padding: 100px 20px;
+  text-align: center;
+  color: #1e293b;
+  position: relative;
+  overflow: hidden;
+}
+.hero-section::before {
+  content: "";
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  background: rgba(239, 68, 68, 0.15);
+  filter: blur(120px);
+  top: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 0;
+}
+
+.hero-content {
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-title {
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 900;
+  margin-bottom: 20px;
+  line-height: 1.2;
+}
+
+.highlight {
+  white-space: nowrap;
+  color: #ef4444;
+  text-shadow: 0 4px 12px rgba(239, 68, 68, 0.4); 
+}
+
+.hero-subtitle {
+  font-size: 18px;
+  margin-bottom: 36px;
+  color: #475569;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* 🔥 BUTTON SYSTEM */
+.btn-primary {
+  background: #ef4444;
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
+  color: white;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  background: #dc2626;
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  border: 2px solid #ef4444;
+  color: #ef4444;
+  padding: 10px 24px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.btn-outline:hover {
+  background: #ef4444;
+  color: white;
+}
+
+/* Features Section */
+.features-section {
+   padding: 100px 20px;
+  min-height: 80vh; 
+  background: #fff7f5;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-title {
+  text-align: center;
+  font-size: 32px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 48px;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 32px;
+}
+
+.feature-card {
+  text-align: center;
+  padding: 32px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  transition: all 0.3s;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.feature-icon {
+  font-size: 42px;
+  opacity: 0.9;
+}
+
+.feature-card h3 {
+  font-size: 20px;
+  margin-bottom: 12px;
+  color: #1e293b;
+}
+
+.feature-card p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+/* Featured Books */
+.featured-books {
+  padding: 80px 20px 40px;
+  background: #FBEFEF; /* 🔥 tách layer */
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.5s ease;
+}
+
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 32px;
+  margin-top: 48px;
+}
+
+/* 🔥 BOOK CARD */
+.book-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  transition: all 0.3s;
+}
+
+.book-card:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+
+/* 🔥 FIX màu giá */
+.book-price {
+  color: #ef4444; /* đỏ đồng bộ */
+  font-weight: 600;
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+/* 🔥 BUTTON DETAIL (nhỏ) */
+.btn-detail {
+  display: inline-block;
+  padding: 8px 20px;
+  background: #ef4444;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.btn-detail:hover {
+  background: #dc2626;
+}
