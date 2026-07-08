@@ -20,27 +20,26 @@ const LoginPage = ({ onLogin = () => {} }) => {
 
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  setLoading(true);
 
-    try {
-      const result = await AuthAPI.login(credentials);
+  try {
+    await AuthAPI.login(credentials); // Không cần lấy result vì token đã được lưu bên trong
 
-      onLogin(result.token);
+    onLogin(); // Không cần truyền token
 
-      toast.success("Đăng nhập thành công!");
+    toast.success("Đăng nhập thành công!");
 
-      navigate("/admin/dashboard");
-    } catch (error) {
-      const errorMessage =
-        error.response?.data?.message || "Đăng nhập thất bại";
-
-      toast.error(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  };
+    navigate("/admin"); // ← Sửa thành /admin, nó sẽ tự redirect sang /admin/contracts
+  } catch (error) {
+    const errorMessage =
+      error.response?.data?.message || error.message || "Đăng nhập thất bại";
+    toast.error(errorMessage);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleChange = (e) => {
     setCredentials({
@@ -63,7 +62,7 @@ const LoginPage = ({ onLogin = () => {} }) => {
           </h2>
 
           <p className="text-gray-500 mt-1">
-            Hệ thống quản lý thư viện
+            
           </p>
         </div>
 

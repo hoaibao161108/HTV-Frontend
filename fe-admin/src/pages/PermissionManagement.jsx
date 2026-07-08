@@ -1,30 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { ShieldCheck, Users, Tv, Save, MousePointerClick, CheckCircle2 } from 'lucide-react';
 
-// Đường dẫn gốc gọi xuống Spring Boot
 const BASE_URL = 'http://localhost:8080/api';
 
 const PermissionManagement = () => {
-    // Các State lưu trữ dữ liệu
+    // === LOGIC GIỮ NGUYÊN 100% ===
     const [users, setUsers] = useState([]);
     const [channels, setChannels] = useState([]);
-    
-    // State quản lý việc đang click vào User nào, và Kênh nào đang được tích
     const [selectedUserId, setSelectedUserId] = useState(null);
     const [checkedChannels, setCheckedChannels] = useState([]);
 
-    // 1. Chạy ngay khi vừa mở trang: Tải danh sách User và danh sách Kênh
     useEffect(() => {
         fetchInitialData();
     }, []);
 
     const fetchInitialData = async () => {
         try {
-            // Lấy danh sách nhân viên (Dùng lại API cũ em đã viết)
             const resUsers = await axios.get(`${BASE_URL}/users/active`);
             setUsers(resUsers.data);
-
-            // Lấy danh sách tất cả các kênh (API mới)
             const resChannels = await axios.get(`${BASE_URL}/permissions/channels`);
             setChannels(resChannels.data);
         } catch (error) {
@@ -32,42 +26,31 @@ const PermissionManagement = () => {
         }
     };
 
-    // 2. Xử lý khi click vào tên 1 nhân viên ở cột bên trái
     const handleUserClick = async (userId) => {
-        setSelectedUserId(userId); // Bôi đậm dòng đang chọn
-        
+        setSelectedUserId(userId); 
         try {
-            // Gọi API hỏi Backend xem User này đang có quyền ở những Kênh nào
             const res = await axios.get(`${BASE_URL}/permissions/user/${userId}`);
-            
-            // Backend trả về mảng ID các kênh (VD: [1, 2, 5]), ta đưa vào State để tích Checkbox
             setCheckedChannels(res.data);
         } catch (error) {
             console.error("Lỗi lấy quyền user:", error);
-            setCheckedChannels([]); // Lỗi thì bỏ tích hết
+            setCheckedChannels([]); 
         }
     };
 
-    // 3. Xử lý khi người dùng tích/bỏ tích 1 ô Checkbox ở cột bên phải
     const handleCheckboxChange = (channelId) => {
         if (checkedChannels.includes(channelId)) {
-            // Nếu đã tích rồi -> Bỏ tích (Xóa ID khỏi mảng)
             setCheckedChannels(checkedChannels.filter(id => id !== channelId));
         } else {
-            // Nếu chưa tích -> Tích vào (Thêm ID vào mảng)
             setCheckedChannels([...checkedChannels, channelId]);
         }
     };
 
-    // 4. Xử lý khi bấm nút "Lưu phân quyền"
     const handleSave = async () => {
         if (!selectedUserId) {
-            alert("Vui lòng chọn 1 nhân viên ở cột bên trái trước!");
+            alert("Vui lòng chọn 1 nhân sự ở cột bên trái trước!");
             return;
         }
-
         try {
-            // Gửi ID nhân viên và mảng ID các kênh được tích xuống Backend
             await axios.post(`${BASE_URL}/permissions/save`, {
                 userId: selectedUserId,
                 channelIds: checkedChannels
@@ -79,88 +62,128 @@ const PermissionManagement = () => {
         }
     };
 
+    // === GIAO DIỆN ĐÃ ĐƯỢC NÂNG CẤP ===
     return (
-        <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
-            <h2 style={{ marginBottom: '20px' }}>Phân Quyền Người Dùng Theo Kênh</h2>
+        <div className="p-6 bg-slate-50 min-h-screen font-sans">
             
-            {/* Vùng chia 2 cột */}
-            <div style={{ display: 'flex', gap: '20px', height: '70vh' }}>
+            {/* HEADER KHU VỰC */}
+            <div className="flex items-center gap-3 mb-6">
+                <div className="bg-indigo-600 p-2.5 rounded-xl text-white shadow-md">
+                    <ShieldCheck size={24} strokeWidth={2} />
+                </div>
+                <div>
+                    <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Phân quyền thao tác Kênh</h2>
+                    <p className="text-sm text-slate-600 font-medium mt-0.5">Thiết lập quyền truy cập kênh phát sóng cho từng nhân sự</p>
+                </div>
+            </div>
+            
+            {/* GRID CHIA 2 CỘT */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-140px)] min-h-[600px]">
                 
                 {/* --- CỘT TRÁI: DANH SÁCH USER --- */}
-                <div style={{ flex: 4, border: '1px solid #ccc', borderRadius: '5px', display: 'flex', flexDirection: 'column' }}>
-                    <div style={{ backgroundColor: '#007bff', color: 'white', padding: '10px', fontWeight: 'bold' }}>
-                        Danh sách người dùng
+                <div className="lg:col-span-4 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
+                    <div className="bg-slate-50 border-b border-slate-200 px-5 py-4">
+                        <h3 className="font-bold text-slate-800 flex items-center gap-2">
+                            <Users size={18} className="text-indigo-600"/> Danh sách nhân sự
+                        </h3>
                     </div>
-                    <div style={{ overflowY: 'auto', flex: 1 }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                            <tbody>
-                                {users.map(user => (
-                                    <tr 
-                                        key={user.userId} 
-                                        onClick={() => handleUserClick(user.userId)}
-                                        style={{ 
-                                            borderBottom: '1px solid #eee', 
-                                            cursor: 'pointer',
-                                            // Đổi màu nền nếu dòng này đang được click
-                                            backgroundColor: selectedUserId === user.userId ? '#d1ecf1' : 'transparent'
-                                        }}
-                                    >
-                                        <td style={{ padding: '12px 10px' }}>
-                                            <strong>{user.name}</strong> <br/>
-                                            <small style={{ color: '#666' }}>({user.code})</small>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                    
+                    <div className="overflow-y-auto flex-1 p-3 space-y-1">
+                        {users.map(user => {
+                            const isSelected = selectedUserId === user.userId;
+                            return (
+                                <div 
+                                    key={user.userId} 
+                                    onClick={() => handleUserClick(user.userId)}
+                                    className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all duration-200 border ${
+                                        isSelected 
+                                        ? 'bg-indigo-50 border-indigo-200 shadow-sm' 
+                                        : 'bg-white border-transparent hover:bg-slate-50 hover:border-slate-200'
+                                    }`}
+                                >
+                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0 transition-colors ${
+                                        isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+                                    }`}>
+                                        {user.name.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div className="flex-1 overflow-hidden">
+                                        <div className={`font-bold truncate ${isSelected ? 'text-indigo-900' : 'text-slate-800'}`}>
+                                            {user.name}
+                                        </div>
+                                        <div className="text-xs text-slate-500 font-medium truncate mt-0.5">
+                                            Code: {user.code}
+                                        </div>
+                                    </div>
+                                    {isSelected && (
+                                        <CheckCircle2 size={20} className="text-indigo-600 shrink-0" />
+                                    )}
+                                </div>
+                            )
+                        })}
                     </div>
                 </div>
 
                 {/* --- CỘT PHẢI: DANH SÁCH KÊNH --- */}
-                <div style={{ flex: 6, border: '1px solid #ccc', borderRadius: '5px', display: 'flex', flexDirection: 'column' }}>
-                    <div style={{ backgroundColor: '#f8f9fa', borderBottom: '1px solid #ccc', padding: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <strong style={{ color: '#333' }}>Danh sách Kênh được thao tác</strong>
-                        <button 
-                            onClick={handleSave}
-                            style={{ padding: '8px 15px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}
-                        >
-                            Lưu phân quyền
-                        </button>
+                <div className="lg:col-span-8 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
+                    
+                    {/* Header Cột phải */}
+                    <div className="bg-slate-50 border-b border-slate-200 px-6 py-3.5 flex justify-between items-center h-[68px]">
+                        <h3 className="font-bold text-slate-800 flex items-center gap-2">
+                            <Tv size={18} className="text-indigo-600"/> Kênh được phép thao tác
+                        </h3>
+                        {selectedUserId && (
+                            <button 
+                                onClick={handleSave}
+                                className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow-sm flex items-center gap-2 transition-colors text-sm"
+                            >
+                                <Save size={16}/> Lưu Phân Quyền
+                            </button>
+                        )}
                     </div>
                     
-                    <div style={{ overflowY: 'auto', flex: 1, padding: '10px' }}>
+                    <div className="overflow-y-auto flex-1">
                         {/* Nhắc nhở nếu chưa chọn User */}
-                        {!selectedUserId && (
-                            <div style={{ textAlign: 'center', color: '#999', marginTop: '20px' }}>
-                                👈 Vui lòng chọn một người dùng bên trái để bắt đầu phân quyền
+                        {!selectedUserId ? (
+                            <div className="h-full flex flex-col items-center justify-center text-slate-400 space-y-4 p-8">
+                                <div className="bg-slate-50 p-4 rounded-full">
+                                    <MousePointerClick size={48} className="text-slate-300" />
+                                </div>
+                                <p className="font-semibold text-lg text-slate-500">Chưa chọn nhân sự</p>
+                                <p className="text-sm">Vui lòng nhấp chọn một nhân sự ở cột bên trái để bắt đầu thiết lập quyền.</p>
                             </div>
-                        )}
-
-                        {/* Hiển thị Checkbox khi đã chọn User */}
-                        {selectedUserId && (
-                            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                                <thead>
-                                    <tr style={{ backgroundColor: '#e9ecef', textAlign: 'left' }}>
-                                        <th style={{ padding: '10px', width: '50px', border: '1px solid #ddd' }}>Chọn</th>
-                                        <th style={{ padding: '10px', border: '1px solid #ddd' }}>Mã kênh</th>
-                                        <th style={{ padding: '10px', border: '1px solid #ddd' }}>Tên kênh</th>
+                        ) : (
+                            /* Hiển thị Bảng Checkbox khi đã chọn User */
+                            <table className="w-full text-left whitespace-nowrap text-sm">
+                                <thead className="bg-white border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider font-extrabold sticky top-0 z-10">
+                                    <tr>
+                                        <th className="px-6 py-4 w-20 text-center">Cấp quyền</th>
+                                        <th className="px-6 py-4">Mã kênh</th>
+                                        <th className="px-6 py-4">Tên kênh phát sóng</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    {channels.map(channel => (
-                                        <tr key={channel.channelId} style={{ borderBottom: '1px solid #eee' }}>
-                                            <td style={{ padding: '10px', textAlign: 'center', border: '1px solid #ddd' }}>
-                                                <input 
-                                                    type="checkbox" 
-                                                    style={{ transform: 'scale(1.2)', cursor: 'pointer' }}
-                                                    checked={checkedChannels.includes(channel.channelId)}
-                                                    onChange={() => handleCheckboxChange(channel.channelId)}
-                                                />
-                                            </td>
-                                            <td style={{ padding: '10px', border: '1px solid #ddd' }}>{channel.code}</td>
-                                            <td style={{ padding: '10px', border: '1px solid #ddd' }}>{channel.name}</td>
-                                        </tr>
-                                    ))}
+                                <tbody className="divide-y divide-slate-100">
+                                    {channels.map(channel => {
+                                        const isChecked = checkedChannels.includes(channel.channelId);
+                                        return (
+                                            <tr 
+                                                key={channel.channelId} 
+                                                className={`transition-colors hover:bg-slate-50 cursor-pointer ${isChecked ? 'bg-indigo-50/30' : ''}`}
+                                                onClick={() => handleCheckboxChange(channel.channelId)} // Cho phép click vào cả dòng để check
+                                            >
+                                                <td className="px-6 py-4 text-center">
+                                                    <input 
+                                                        type="checkbox" 
+                                                        className="w-5 h-5 rounded border-slate-300 text-indigo-600 accent-indigo-600 cursor-pointer"
+                                                        checked={isChecked}
+                                                        onChange={() => {}} // Đã xử lý ở tr onClick
+                                                        onClick={(e) => e.stopPropagation()} // Ngăn chặn nổi bọt event khi click trực tiếp vào ô vuông
+                                                    />
+                                                </td>
+                                                <td className="px-6 py-4 font-bold text-slate-700">{channel.code}</td>
+                                                <td className="px-6 py-4 font-semibold text-slate-900">{channel.name}</td>
+                                            </tr>
+                                        )
+                                    })}
                                 </tbody>
                             </table>
                         )}

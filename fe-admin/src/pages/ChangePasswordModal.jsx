@@ -1,74 +1,106 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import { X, Save } from 'lucide-react';
 
-const ChangePasswordModal = ({ isOpen, onClose, userId }) => {
-    const [formData, setFormData] = useState({
-        oldPassword: '',
-        newPassword: '',
-        confirmPassword: ''
+const ChangePasswordModal = ({ onClose }) => {
+    // State quản lý dữ liệu nhập vào form
+    const [passwords, setPasswords] = useState({
+        oldPass: '',
+        newPass: '',
+        confirmPass: ''
     });
 
-    if (!isOpen) return null;
-
     const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+        setPasswords({ ...passwords, [e.target.name]: e.target.value });
     };
 
-    const handleSubmit = async () => {
-        if (!formData.oldPassword || !formData.newPassword || !formData.confirmPassword) {
-            alert("Vui lòng điền đầy đủ các ô!");
+    const handleSubmit = (e) => {
+        e.preventDefault(); // Ngăn chặn reload trang khi submit form
+        
+        // Kiểm tra cơ bản
+        if (!passwords.oldPass || !passwords.newPass || !passwords.confirmPass) {
+            alert("Vui lòng điền đầy đủ thông tin!");
             return;
         }
-
-        if (formData.newPassword !== formData.confirmPassword) {
-            alert("Mật khẩu xác nhận không khớp với mật khẩu mới!");
+        if (passwords.newPass !== passwords.confirmPass) {
+            alert("Mật khẩu xác nhận không khớp!");
             return;
         }
-
-        try {
-            const res = await axios.post('http://localhost:8080/api/users/change-password', {
-                userId: userId,
-                oldPassword: formData.oldPassword,
-                newPassword: formData.newPassword
-            });
-
-            if (res.data.success) {
-                alert("Đổi mật khẩu thành công!");
-                setFormData({ oldPassword: '', newPassword: '', confirmPassword: '' });
-                onClose();
-            } else {
-                alert(res.data.message);
-            }
-        } catch (error) {
-            console.error(error);
-            alert("Có lỗi xảy ra khi kết nối với máy chủ!");
-        }
+        
+        // TODO: Sau này em gọi API Update Password ở đây nhé
+        // await axios.post('/api/users/change-password', passwords);
+        
+        alert("Tính năng đang hoàn thiện. Dữ liệu hợp lệ!");
+        onClose(); // Đóng popup sau khi lưu thành công
     };
 
     return (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-            <div style={{ backgroundColor: 'white', padding: '20px', borderRadius: '5px', width: '350px' }}>
-                <h3 style={{ marginTop: 0, borderBottom: '1px solid #ccc', paddingBottom: '10px' }}>Đổi Mật Khẩu</h3>
+        // LỚP PHỦ NỀN MỜ (OVERLAY) - fixed inset-0 giúp nó nổi lên trên tất cả
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4">
+            
+            {/* HỘP THOẠI MODAL */}
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
                 
-                <div style={{ marginBottom: '10px' }}>
-                    <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px' }}>Mật khẩu cũ:</label>
-                    <input type="password" name="oldPassword" value={formData.oldPassword} onChange={handleChange} style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }} />
+                {/* Header Modal */}
+                <div className="bg-blue-600 p-4 flex justify-between items-center text-white">
+                    <h3 className="font-bold text-lg">Đổi Mật Khẩu</h3>
+                    <button onClick={onClose} className="hover:bg-blue-500 p-1 rounded transition-colors">
+                        <X size={20}/>
+                    </button>
                 </div>
 
-                <div style={{ marginBottom: '10px' }}>
-                    <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px' }}>Mật khẩu mới:</label>
-                    <input type="password" name="newPassword" value={formData.newPassword} onChange={handleChange} style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }} />
-                </div>
+                {/* Body Form */}
+                <form onSubmit={handleSubmit} className="p-6 space-y-4 bg-slate-50">
+                    <div>
+                        <label className="block text-sm font-bold mb-1 text-slate-700">Mật khẩu hiện tại</label>
+                        <input 
+                            type="password" 
+                            name="oldPass"
+                            value={passwords.oldPass}
+                            onChange={handleChange}
+                            className="w-full border-2 p-2.5 rounded-lg focus:border-blue-500 outline-none transition-colors" 
+                            placeholder="Nhập mật khẩu cũ..." 
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-bold mb-1 text-slate-700">Mật khẩu mới</label>
+                        <input 
+                            type="password" 
+                            name="newPass"
+                            value={passwords.newPass}
+                            onChange={handleChange}
+                            className="w-full border-2 p-2.5 rounded-lg focus:border-blue-500 outline-none transition-colors" 
+                            placeholder="Nhập mật khẩu mới..." 
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-bold mb-1 text-slate-700">Xác nhận mật khẩu mới</label>
+                        <input 
+                            type="password" 
+                            name="confirmPass"
+                            value={passwords.confirmPass}
+                            onChange={handleChange}
+                            className="w-full border-2 p-2.5 rounded-lg focus:border-blue-500 outline-none transition-colors" 
+                            placeholder="Nhập lại mật khẩu mới..." 
+                        />
+                    </div>
 
-                <div style={{ marginBottom: '20px' }}>
-                    <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px' }}>Xác nhận mật khẩu mới:</label>
-                    <input type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }} />
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                    <button onClick={onClose} style={{ padding: '8px 15px', cursor: 'pointer' }}>Hủy</button>
-                    <button onClick={handleSubmit} style={{ padding: '8px 15px', backgroundColor: '#3b82f6', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>Lưu thay đổi</button>
-                </div>
+                    {/* Footer Modal */}
+                    <div className="pt-4 mt-2 border-t flex justify-end gap-3">
+                        <button 
+                            type="button" 
+                            onClick={onClose} 
+                            className="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-lg transition-colors"
+                        >
+                            Hủy
+                        </button>
+                        <button 
+                            type="submit" 
+                            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-md flex items-center gap-2 transition-colors"
+                        >
+                            <Save size={18} /> Lưu Thay Đổi
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     );

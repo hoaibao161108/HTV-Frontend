@@ -10,13 +10,16 @@ import {
   Shield,
   Tv,
   Clock,
-  Layers,
   Building2,
   Package,  
   Film ,
   FileCheck2,
   Video,
-  CircleDollarSign
+  CircleDollarSign,
+  Layers,
+  Star,
+  FileText ,
+   CalendarDays
 } from "lucide-react";
 
 const Sidebar = ({ isOpen, setIsOpen }) => {
@@ -37,8 +40,12 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     { name: "Loại Băng Hình", icon: Film, path: "/admin/ad-types" },
     { name: "Bảng giá loại băng", icon: FileCheck2, path: "/admin/ad-type-prices" },
     { name: "Băng Hình", icon: Video, path: "/admin/tapes" },
-    { name: "Giá Theo Băng", icon: CircleDollarSign, path: "/admin/price-tape-customers" },
-    { name: "Tên Theo TNS", icon: Video, path: "/admin/tape-name-tns" },
+    { name: "Bảng giá", icon: CircleDollarSign, path: "/admin/prices" },
+    { name: "Giá ưu tiên", icon: Star, path: "/admin/priority-policies" },
+    { name: "Block (Chương trình)", icon: Layers, path: "/admin/blocks" },
+    { name: "Quản lý hợp đồng", icon: FileText, path: "/admin/contracts" },
+    { name: "Lịch Book", icon: BookOpen, path: "/admin/books" },
+    { name: "Lịch phát sóng", icon: CalendarDays, path: "/admin/daily-schedules" },
   ];
 
   return (
@@ -55,32 +62,28 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       <div
         className={`
           fixed md:fixed
-          top-0 left-0 h-full w-64
+          top-0 left-0 h-screen w-64 /* Đã sửa h-full thành h-screen */
           bg-slate-900 text-white
           z-50
-          flex flex-col /* Thêm dòng này để chia bố cục trên dưới */
+          flex flex-col
           transform transition-transform duration-300
           ${isOpen ? "translate-x-0" : "-translate-x-full"}
           md:translate-x-0
         `}
       >
         {/* HEADER - SẼ ĐỨNG IM CỐ ĐỊNH */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-700 shrink-0">
-          <h2 className="text-lg font-bold text-purple-400">
-            Book Haven Admin
-          </h2>
-
-          {/* CLOSE BTN MOBILE */}
-          <button
-            className="md:hidden"
-            onClick={() => setIsOpen(false)}
-          >
-            <X />
-          </button>
+        <div className="h-16 flex items-center gap-3 px-6 border-b border-slate-700/50 bg-slate-900 shrink-0">
+            <div className="bg-indigo-500 p-1.5 rounded-lg shadow-sm shadow-indigo-500/50">
+                <Tv size={20} className="text-white" strokeWidth={2.5} />
+            </div>
+            <span className="text-lg font-extrabold text-white tracking-widest">
+                HTV <span className="text-indigo-400">AMS</span>
+            </span>
         </div>
 
-        {/* MENU - SẼ CUỘN ĐƯỢC (Đã thêm overflow-y-auto và pb-24) */}
-        <nav className="p-3 space-y-1 flex-1 overflow-y-auto pb-24 scrollbar-hide">
+        {/* MENU - SẼ CUỘN ĐƯỢC */}
+        {/* Đã thêm overscroll-contain để thanh cuộn hoạt động độc lập, không bị trôi */}
+        <nav className="p-3 space-y-1 flex-1 overflow-y-auto pb-24 scrollbar-hide overscroll-contain">
           {menu.map((item, index) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -89,7 +92,12 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
               <Link
                 key={index}
                 to={item.path}
-                onClick={() => setIsOpen(false)} 
+                // CHỈ FIX CHỖ NÀY: Chỉ gọi hàm đóng Menu khi đang dùng màn hình nhỏ (Mobile)
+                onClick={() => {
+                  if (window.innerWidth < 768) {
+                    setIsOpen(false);
+                  }
+                }} 
                 className={`
                   flex items-center gap-3 px-3 py-2 rounded-lg transition
                   ${
@@ -109,6 +117,5 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     </>
   );
 };
-
 
 export default Sidebar;

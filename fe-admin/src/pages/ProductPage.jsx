@@ -1,536 +1,424 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { Box, Plus, Search, Edit, Trash2, X, CheckCircle2, XCircle, AlertCircle, Info, Hash, User, Factory, Store } from "lucide-react";
 
 const API_URL = "http://localhost:8080/api/products";
 
 const EMPTY_FORM = {
-  catID: "",
-  code: "",
-  name: "",
-  description: "",
-  status: 1,
-  creatorID: "",
-  brandName: "",
-  productionID: "",
+    catID: "",
+    code: "",
+    name: "",
+    description: "",
+    status: 1,
+    creatorID: "",
+    brandName: "",
+    productionID: "",
 };
 
 export default function ProductPage() {
-  const [products, setProducts] = useState([]);
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [editingId, setEditingId] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [search, setSearch] = useState("");
-  const [showForm, setShowForm] = useState(false);
+    const [products, setProducts] = useState([]);
+    const [form, setForm] = useState(EMPTY_FORM);
+    const [editingId, setEditingId] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+    const [search, setSearch] = useState("");
+    const [showForm, setShowForm] = useState(false);
 
-  // ─── Fetch danh sách ──────────────────────────────────────────────────────────
-  const fetchProducts = async () => {
-    setLoading(true);
-    try {
-      const res = await axios.get(API_URL);
-      setProducts(res.data);
-    } catch {
-      setError("Không thể tải danh sách sản phẩm.");
-    } finally {
-      setLoading(false);
-    }
-  };
+    // ─── Fetch danh sách ──────────────────────────────────────────────────────────
+    const fetchProducts = async () => {
+        setLoading(true);
+        try {
+            const res = await axios.get(API_URL);
+            setProducts(res.data);
+        } catch {
+            setError("Không thể tải danh sách sản phẩm.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
-  useEffect(() => {
-    fetchProducts();
-  }, []);
+    useEffect(() => {
+        fetchProducts();
+    }, []);
 
-  // ─── Handle input ────────────────────────────────────────────────────────────
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
+    // ─── Handle input ────────────────────────────────────────────────────────────
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setForm((prev) => ({ ...prev, [name]: value }));
+    };
 
-  // ─── Submit (thêm hoặc sửa) ──────────────────────────────────────────────────
-  const handleSubmit = async () => {
-    setError("");
-    setSuccess("");
-    if (!form.code || !form.name) {
-      setError("Vui lòng nhập Mã sản phẩm và Tên sản phẩm.");
-      return;
-    }
-    try {
-      if (editingId) {
-        await axios.put(`${API_URL}/${editingId}`, form);
-        setSuccess("Cập nhật sản phẩm thành công!");
-      } else {
-        await axios.post(API_URL, form);
-        setSuccess("Thêm sản phẩm thành công!");
-      }
-      setForm(EMPTY_FORM);
-      setEditingId(null);
-      setShowForm(false);
-      fetchProducts();
-    } catch (err) {
-      setError(err.response?.data || "Có lỗi xảy ra.");
-    }
-  };
+    // ─── Submit (thêm hoặc sửa) ──────────────────────────────────────────────────
+    const handleSubmit = async () => {
+        setError("");
+        setSuccess("");
+        if (!form.code || !form.name) {
+            setError("Vui lòng nhập Mã sản phẩm và Tên sản phẩm.");
+            return;
+        }
+        try {
+            if (editingId) {
+                await axios.put(`${API_URL}/${editingId}`, form);
+                setSuccess("Cập nhật sản phẩm thành công!");
+            } else {
+                await axios.post(API_URL, form);
+                setSuccess("Thêm sản phẩm thành công!");
+            }
+            setForm(EMPTY_FORM);
+            setEditingId(null);
+            setShowForm(false);
+            fetchProducts();
+            
+            // Tự động ẩn thông báo thành công sau 3 giây cho giao diện sạch sẽ
+            setTimeout(() => setSuccess(""), 3000);
+        } catch (err) {
+            setError(err.response?.data || "Có lỗi xảy ra.");
+        }
+    };
 
-  // ─── Sửa ────────────────────────────────────────────────────────────────────
-  const handleEdit = (product) => {
-    setEditingId(product.productID);
-    setForm({
-      catID: product.catID ?? "",
-      code: product.code ?? "",
-      name: product.name ?? "",
-      description: product.description ?? "",
-      status: product.status ?? 1,
-      creatorID: product.creatorID ?? "",
-      brandName: product.brandName ?? "",
-      productionID: product.productionID ?? "",
-    });
-    setError("");
-    setSuccess("");
-    setShowForm(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+    // ─── Sửa ────────────────────────────────────────────────────────────────────
+    const handleEdit = (product) => {
+        setEditingId(product.productID);
+        setForm({
+            catID: product.catID ?? "",
+            code: product.code ?? "",
+            name: product.name ?? "",
+            description: product.description ?? "",
+            status: product.status ?? 1,
+            creatorID: product.creatorID ?? "",
+            brandName: product.brandName ?? "",
+            productionID: product.productionID ?? "",
+        });
+        setError("");
+        setSuccess("");
+        setShowForm(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
 
-  // ─── Xoá ────────────────────────────────────────────────────────────────────
-  const handleDelete = async (id) => {
-    if (!window.confirm("Bạn có chắc muốn xoá sản phẩm này?")) return;
-    try {
-      await axios.delete(`${API_URL}/${id}`);
-      setSuccess("Xoá sản phẩm thành công!");
-      fetchProducts();
-    } catch {
-      setError("Không thể xoá sản phẩm.");
-    }
-  };
+    // ─── Xoá ────────────────────────────────────────────────────────────────────
+    const handleDelete = async (id) => {
+        if (!window.confirm("Bạn có chắc muốn xoá sản phẩm này?")) return;
+        try {
+            await axios.delete(`${API_URL}/${id}`);
+            setSuccess("Xoá sản phẩm thành công!");
+            fetchProducts();
+            
+            setTimeout(() => setSuccess(""), 3000);
+        } catch {
+            setError("Không thể xoá sản phẩm.");
+        }
+    };
 
-  // ─── Huỷ form ────────────────────────────────────────────────────────────────
-  const handleCancel = () => {
-    setForm(EMPTY_FORM);
-    setEditingId(null);
-    setError("");
-    setSuccess("");
-    setShowForm(false);
-  };
+    // ─── Huỷ form ────────────────────────────────────────────────────────────────
+    const handleCancel = () => {
+        setForm(EMPTY_FORM);
+        setEditingId(null);
+        setError("");
+        setSuccess("");
+        setShowForm(false);
+    };
 
-  // ─── Lọc tìm kiếm ────────────────────────────────────────────────────────────
-  const filtered = products.filter(
-    (p) =>
-      p.name?.toLowerCase().includes(search.toLowerCase()) ||
-      p.code?.toLowerCase().includes(search.toLowerCase())
-  );
+    // ─── Lọc tìm kiếm ────────────────────────────────────────────────────────────
+    const filtered = products.filter(
+        (p) =>
+            p.name?.toLowerCase().includes(search.toLowerCase()) ||
+            p.code?.toLowerCase().includes(search.toLowerCase())
+    );
 
-  // ─── UI ──────────────────────────────────────────────────────────────────────
-  return (
-    <div style={styles.page}>
-      <div style={styles.container}>
-        {/* Header */}
-        <div style={styles.header}>
-          <div>
-            <h1 style={styles.title}>Quản lý Sản phẩm</h1>
-            <p style={styles.subtitle}>
-              Tổng số: <strong>{products.length}</strong> sản phẩm
-            </p>
-          </div>
-          <button
-            style={styles.btnPrimary}
-            onClick={() => {
-              handleCancel();
-              setShowForm(true);
-            }}
-          >
-            + Thêm sản phẩm
-          </button>
+    // ─── UI BẢN PREMIUM ──────────────────────────────────────────────────────────
+    return (
+        <div className="p-6 bg-slate-50 min-h-screen font-sans relative">
+            
+            {/* --- ALERTS (Thông báo nổi) --- */}
+            {success && (
+                <div className="absolute top-6 left-1/2 -translate-x-1/2 z-[100] animate-in slide-in-from-top-4 fade-in duration-300">
+                    <div className="bg-emerald-100 border border-emerald-400 text-emerald-800 px-6 py-3 rounded-full shadow-lg flex items-center gap-2 font-bold text-sm">
+                        <CheckCircle2 size={18} className="text-emerald-600" />
+                        {success}
+                    </div>
+                </div>
+            )}
+
+            {/* --- HEADER KHU VỰC --- */}
+            <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-4">
+                <div className="flex items-center gap-3">
+                    <div className="bg-indigo-600 p-2.5 rounded-xl text-white shadow-md">
+                        <Box size={24} strokeWidth={2.5} />
+                    </div>
+                    <div>
+                        <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Quản lý Sản phẩm</h2>
+                        <p className="text-sm text-slate-600 font-medium mt-0.5">
+                            Hệ thống đang có <strong>{products.length}</strong> sản phẩm nội dung
+                        </p>
+                    </div>
+                </div>
+                <button
+                    className="bg-indigo-600 hover:bg-indigo-700 transition-all duration-200 text-white px-5 py-2.5 rounded-xl shadow-md font-bold flex items-center gap-2 max-w-max"
+                    onClick={() => {
+                        handleCancel();
+                        setShowForm(true);
+                    }}
+                >
+                    <Plus size={20} strokeWidth={2.5} /> Thêm sản phẩm
+                </button>
+            </div>
+
+            {/* --- THANH CÔNG CỤ (TÌM KIẾM) --- */}
+            <div className="bg-white p-4 rounded-t-xl border-x border-t border-slate-300 flex items-center gap-3 shadow-sm">
+                <div className="relative w-full md:w-96">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Search className="text-slate-500" size={18} />
+                    </div>
+                    <input
+                        type="text"
+                        placeholder="Tìm kiếm theo mã SP, tên sản phẩm..."
+                        className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 text-slate-900 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all font-medium text-sm shadow-sm"
+                        value={search}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                </div>
+            </div>
+
+            {/* --- BẢNG HIỂN THỊ DANH SÁCH --- */}
+            <div className="bg-white rounded-b-xl shadow-md border border-slate-300 overflow-hidden">
+                <div className="overflow-x-auto">
+                    {loading ? (
+                        <div className="p-12 flex flex-col items-center justify-center text-indigo-600">
+                            <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
+                            <p className="font-bold text-slate-600">Đang tải dữ liệu...</p>
+                        </div>
+                    ) : (
+                        <table className="w-full text-left whitespace-nowrap min-w-[1200px]">
+                            <thead className="bg-slate-100 border-b border-slate-300 text-slate-800 text-xs uppercase tracking-wider font-extrabold">
+                                <tr>
+                                    <th className="px-5 py-4 w-16 text-center">ID</th>
+                                    <th className="px-5 py-4">Mã SP</th>
+                                    <th className="px-5 py-4">Tên sản phẩm</th>
+                                    <th className="px-5 py-4 text-center">CatID</th>
+                                    <th className="px-5 py-4">Chi nhánh</th>
+                                    <th className="px-5 py-4 text-center">NSX ID</th>
+                                    <th className="px-5 py-4 text-center">Trạng thái</th>
+                                    <th className="px-5 py-4">Ngày tạo</th>
+                                    <th className="px-5 py-4">Cập nhật</th>
+                                    <th className="px-5 py-4 text-center w-32">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200 text-sm">
+                                {filtered.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={10} className="px-6 py-12 text-center text-slate-500">
+                                            <Box size={48} className="mx-auto mb-3 opacity-30" />
+                                            <p className="font-semibold text-base">Không tìm thấy Sản phẩm nào.</p>
+                                        </td>
+                                    </tr>
+                                ) : (
+                                    filtered.map((p) => (
+                                        <tr key={p.productID} className="hover:bg-indigo-50/60 transition-colors group">
+                                            <td className="px-5 py-4 text-center font-bold text-slate-400">{p.productID}</td>
+                                            <td className="px-5 py-4">
+                                                <span className="font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-300">
+                                                    {p.code}
+                                                </span>
+                                            </td>
+                                            <td className="px-5 py-4 font-bold text-indigo-900">{p.name}</td>
+                                            <td className="px-5 py-4 text-center font-semibold text-slate-600">
+                                                {p.catID || '-'}
+                                            </td>
+                                            <td className="px-5 py-4 text-slate-700 font-medium">
+                                                {p.brandName || <span className="text-slate-400 italic">Không có</span>}
+                                            </td>
+                                            <td className="px-5 py-4 text-center font-semibold text-slate-600">
+                                                {p.productionID || '-'}
+                                            </td>
+                                            <td className="px-5 py-4 text-center">
+                                                <div className="flex justify-center">
+                                                    {p.status === 1 ? (
+                                                        <span className="flex items-center gap-1 px-2.5 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold border border-emerald-200">
+                                                            <CheckCircle2 size={12} /> Còn dùng
+                                                        </span>
+                                                    ) : (
+                                                        <span className="flex items-center gap-1 px-2.5 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-bold border border-rose-200">
+                                                            <XCircle size={12} /> Hết dùng
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td className="px-5 py-4 text-xs font-medium text-slate-500">
+                                                {p.createdTime ? new Date(p.createdTime).toLocaleString("vi-VN") : "—"}
+                                            </td>
+                                            <td className="px-5 py-4 text-xs font-medium text-slate-500">
+                                                {p.modifiedTime ? new Date(p.modifiedTime).toLocaleString("vi-VN") : "—"}
+                                            </td>
+                                            <td className="px-5 py-4 text-center">
+                                                <div className="flex items-center justify-center gap-2 opacity-90 group-hover:opacity-100 transition-opacity">
+                                                    <button onClick={() => handleEdit(p)} className="p-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors border border-transparent hover:border-blue-200" title="Cập nhật">
+                                                        <Edit size={16} strokeWidth={2.5}/>
+                                                    </button>
+                                                    <button onClick={() => handleDelete(p.productID)} className="p-2 text-rose-600 hover:bg-rose-100 rounded-lg transition-colors border border-transparent hover:border-rose-200" title="Xóa">
+                                                        <Trash2 size={16} strokeWidth={2.5}/>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    )}
+                </div>
+            </div>
+
+            {/* --- FORM THÊM / SỬA (Đã chuyển thành MODAL) --- */}
+            {showForm && (
+                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden animate-in zoom-in-95 duration-200 border border-slate-200 max-h-[90vh] flex flex-col">
+                        
+                        {/* Modal Header */}
+                        <div className="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50 shrink-0">
+                            <h3 className="font-extrabold text-lg text-slate-900 flex items-center gap-2">
+                                <div className="bg-indigo-600 text-white p-1.5 rounded-lg shadow-sm">
+                                    {editingId ? <Edit size={18}/> : <Plus size={18}/>} 
+                                </div>
+                                {editingId ? "Cập nhật Sản Phẩm" : "Thêm Sản Phẩm Mới"}
+                            </h3>
+                            <button onClick={handleCancel} className="text-slate-500 hover:text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg transition-colors">
+                                <X size={24} strokeWidth={2.5}/>
+                            </button>
+                        </div>
+
+                        {/* Modal Body */}
+                        <div className="p-6 overflow-y-auto bg-slate-50/50">
+                            
+                            {/* Nơi hiển thị báo lỗi trong Form */}
+                            {error && (
+                                <div className="mb-5 bg-rose-50 border-l-4 border-rose-500 text-rose-700 px-4 py-3 rounded-r-lg shadow-sm flex items-center gap-3">
+                                    <AlertCircle size={20} className="shrink-0"/>
+                                    <span className="font-bold text-sm">{error}</span>
+                                </div>
+                            )}
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                                {/* --- CỘT TRÁI --- */}
+                                <div className="space-y-6">
+                                    <FormField
+                                        label="Mã sản phẩm"
+                                        required
+                                        name="code"
+                                        value={form.code}
+                                        onChange={handleChange}
+                                        placeholder="VD: SP001"
+                                    />
+                                    <FormField
+                                        label="Tên sản phẩm"
+                                        required
+                                        name="name"
+                                        value={form.name}
+                                        onChange={handleChange}
+                                        placeholder="Nhập tên sản phẩm..."
+                                    />
+                                    
+                                    <div className="bg-white p-4 border border-slate-200 rounded-xl shadow-sm space-y-4">
+                                        <h4 className="font-bold text-xs text-slate-500 uppercase tracking-wider flex items-center gap-2 mb-2">
+                                            <Hash size={14}/> Mã liên kết hệ thống
+                                        </h4>
+                                        <FormField
+                                            label="Nhóm SP (CatID)"
+                                            name="catID"
+                                            value={form.catID}
+                                            onChange={handleChange}
+                                            type="number"
+                                            placeholder="Nhập ID nhóm..."
+                                        />
+                                        <FormField
+                                            label="Nhà sản xuất (ProductionID)"
+                                            name="productionID"
+                                            value={form.productionID}
+                                            onChange={handleChange}
+                                            type="number"
+                                            placeholder="Nhập ID NSX..."
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* --- CỘT PHẢI --- */}
+                                <div className="space-y-6">
+                                    <FormField
+                                        label="Chi nhánh (BrandName)"
+                                        name="brandName"
+                                        value={form.brandName}
+                                        onChange={handleChange}
+                                        placeholder="Tên chi nhánh quản lý..."
+                                    />
+                                    
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <FormField
+                                            label="Người tạo (CreatorID)"
+                                            name="creatorID"
+                                            value={form.creatorID}
+                                            onChange={handleChange}
+                                            type="number"
+                                            placeholder="ID User..."
+                                        />
+                                        <div>
+                                            <label className="block text-sm font-bold text-slate-800 mb-1.5">Trạng thái</label>
+                                            <select
+                                                name="status"
+                                                value={form.status}
+                                                onChange={handleChange}
+                                                className="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none font-bold text-slate-900 text-sm shadow-sm cursor-pointer"
+                                            >
+                                                <option value={1}>✅ Còn sử dụng</option>
+                                                <option value={0}>❌ Hết sử dụng</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-bold text-slate-800 mb-1.5">Mô tả sản phẩm</label>
+                                        <textarea
+                                            name="description"
+                                            value={form.description}
+                                            onChange={handleChange}
+                                            className="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none font-medium text-slate-700 text-sm shadow-sm resize-none"
+                                            placeholder="Nhập thông tin chi tiết về sản phẩm..."
+                                            rows={4}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Modal Footer */}
+                        <div className="px-6 py-4 bg-white border-t border-slate-200 flex justify-end gap-3 shrink-0 rounded-b-2xl">
+                            <button onClick={handleCancel} className="px-5 py-2.5 text-sm bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold rounded-lg shadow-sm transition-colors">
+                                Huỷ bỏ
+                            </button>
+                            <button onClick={handleSubmit} className="px-6 py-2.5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg shadow-md transition-colors flex items-center gap-2">
+                                {editingId ? "Cập nhật Sản Phẩm" : "Thêm Sản Phẩm Mới"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
+    );
+}
 
-        {/* Alert messages */}
-        {error && <div style={styles.alertError}>{error}</div>}
-        {success && <div style={styles.alertSuccess}>{success}</div>}
-
-        {/* ─── FORM THÊM / SỬA ─── */}
-        {showForm && (
-          <div style={styles.card}>
-            <h2 style={styles.cardTitle}>
-              {editingId ? "✏️ Cập nhật sản phẩm" : "➕ Thêm sản phẩm mới"}
-            </h2>
-
-            {/* Lưới 2 cột */}
-            <div style={styles.grid2}>
-              {/* Cột 1 */}
-              <div style={styles.col}>
-                <FormField
-                  label="Mã sản phẩm *"
-                  name="code"
-                  value={form.code}
-                  onChange={handleChange}
-                  placeholder="VD: SP001"
-                />
-                <FormField
-                  label="Tên sản phẩm *"
-                  name="name"
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="Nhập tên sản phẩm"
-                />
-                <FormField
-                  label="Nhóm SP (CatID)"
-                  name="catID"
-                  value={form.catID}
-                  onChange={handleChange}
-                  type="number"
-                  placeholder="ID nhóm sản phẩm"
-                />
-                <FormField
-                  label="Nhà sản xuất (ProductionID)"
-                  name="productionID"
-                  value={form.productionID}
-                  onChange={handleChange}
-                  type="number"
-                  placeholder="ID nhà sản xuất"
-                />
-              </div>
-
-              {/* Cột 2 */}
-              <div style={styles.col}>
-                <FormField
-                  label="Chi nhánh (BrandName)"
-                  name="brandName"
-                  value={form.brandName}
-                  onChange={handleChange}
-                  placeholder="Tên chi nhánh"
-                />
-                <FormField
-                  label="Người tạo (CreatorID)"
-                  name="creatorID"
-                  value={form.creatorID}
-                  onChange={handleChange}
-                  type="number"
-                  placeholder="ID người tạo"
-                />
-                <div style={styles.fieldGroup}>
-                  <label style={styles.label}>Trạng thái</label>
-                  <select
-                    name="status"
-                    value={form.status}
-                    onChange={handleChange}
-                    style={styles.select}
-                  >
-                    <option value={1}>✅ Còn sử dụng</option>
-                    <option value={0}>❌ Hết sử dụng</option>
-                  </select>
-                </div>
-                <div style={styles.fieldGroup}>
-                  <label style={styles.label}>Mô tả</label>
-                  <textarea
-                    name="description"
-                    value={form.description}
-                    onChange={handleChange}
-                    style={styles.textarea}
-                    placeholder="Nhập mô tả sản phẩm..."
-                    rows={3}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Buttons */}
-            <div style={styles.formActions}>
-              <button style={styles.btnPrimary} onClick={handleSubmit}>
-                {editingId ? "💾 Cập nhật" : "➕ Thêm mới"}
-              </button>
-              <button style={styles.btnSecondary} onClick={handleCancel}>
-                Huỷ
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ─── BẢNG DANH SÁCH ─── */}
-        <div style={styles.card}>
-          <div style={styles.tableHeader}>
-            <h2 style={styles.cardTitle}>📋 Danh sách sản phẩm</h2>
+// ─── Sub-component: FormField Đã Được Nâng Cấp Tailwind ──────────────────────
+function FormField({ label, name, value, onChange, type = "text", placeholder, required }) {
+    return (
+        <div>
+            <label className="block text-sm font-bold text-slate-800 mb-1.5">
+                {label} {required && <span className="text-rose-600">*</span>}
+            </label>
             <input
-              style={styles.searchInput}
-              placeholder="🔍 Tìm theo tên hoặc mã..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+                type={type}
+                name={name}
+                value={value}
+                onChange={onChange}
+                placeholder={placeholder}
+                className="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none font-bold text-slate-900 text-sm shadow-sm placeholder:font-medium placeholder:text-slate-400"
             />
-          </div>
-
-          {loading ? (
-            <p style={styles.loading}>Đang tải dữ liệu...</p>
-          ) : (
-            <div style={styles.tableWrapper}>
-              <table style={styles.table}>
-                <thead>
-                  <tr style={styles.theadRow}>
-                    <th style={styles.th}>ID</th>
-                    <th style={styles.th}>Mã SP</th>
-                    <th style={styles.th}>Tên sản phẩm</th>
-                    <th style={styles.th}>CatID</th>
-                    <th style={styles.th}>Chi nhánh</th>
-                    <th style={styles.th}>ProductionID</th>
-                    <th style={styles.th}>Trạng thái</th>
-                    <th style={styles.th}>Ngày tạo</th>
-                    <th style={styles.th}>Ngày cập nhật</th>
-                    <th style={styles.th}>Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.length === 0 ? (
-                    <tr>
-                      <td colSpan={10} style={styles.emptyRow}>
-                        Không có dữ liệu
-                      </td>
-                    </tr>
-                  ) : (
-                    filtered.map((p, idx) => (
-                      <tr
-                        key={p.productID}
-                        style={{
-                          ...styles.tbodyRow,
-                          backgroundColor: idx % 2 === 0 ? "#fff" : "#f9fafb",
-                        }}
-                      >
-                        <td style={styles.td}>{p.productID}</td>
-                        <td style={{ ...styles.td, fontWeight: 600 }}>{p.code}</td>
-                        <td style={styles.td}>{p.name}</td>
-                        <td style={styles.tdCenter}>{p.catID}</td>
-                        <td style={styles.td}>{p.brandName}</td>
-                        <td style={styles.tdCenter}>{p.productionID}</td>
-                        <td style={styles.tdCenter}>
-                          <span
-                            style={
-                              p.status === 1 ? styles.badgeActive : styles.badgeInactive
-                            }
-                          >
-                            {p.status === 1 ? "Còn dùng" : "Hết dùng"}
-                          </span>
-                        </td>
-                        <td style={styles.tdSmall}>
-                          {p.createdTime
-                            ? new Date(p.createdTime).toLocaleString("vi-VN")
-                            : "—"}
-                        </td>
-                        <td style={styles.tdSmall}>
-                          {p.modifiedTime
-                            ? new Date(p.modifiedTime).toLocaleString("vi-VN")
-                            : "—"}
-                        </td>
-                        <td style={styles.tdCenter}>
-                          <button
-                            style={styles.btnEdit}
-                            onClick={() => handleEdit(p)}
-                          >
-                            Sửa
-                          </button>
-                          <button
-                            style={styles.btnDelete}
-                            onClick={() => handleDelete(p.productID)}
-                          >
-                            Xoá
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
         </div>
-      </div>
-    </div>
-  );
+    );
 }
-
-// ─── Sub-component: FormField ────────────────────────────────────────────────
-function FormField({ label, name, value, onChange, type = "text", placeholder }) {
-  return (
-    <div style={styles.fieldGroup}>
-      <label style={styles.label}>{label}</label>
-      <input
-        type={type}
-        name={name}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        style={styles.input}
-      />
-    </div>
-  );
-}
-
-// ─── Styles ──────────────────────────────────────────────────────────────────
-const styles = {
-  page: {
-    minHeight: "100vh",
-    backgroundColor: "#f1f5f9",
-    padding: "24px 16px",
-    fontFamily: "'Segoe UI', sans-serif",
-  },
-  container: { maxWidth: 1280, margin: "0 auto" },
-  header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 24,
-  },
-  title: { fontSize: 26, fontWeight: 700, color: "#1e293b", margin: 0 },
-  subtitle: { fontSize: 14, color: "#64748b", marginTop: 4 },
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    padding: 24,
-    marginBottom: 24,
-    boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
-  },
-  cardTitle: { fontSize: 17, fontWeight: 700, color: "#1e293b", margin: "0 0 20px 0" },
-  grid2: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 32px" },
-  col: { display: "flex", flexDirection: "column", gap: 14 },
-  fieldGroup: { display: "flex", flexDirection: "column", gap: 5 },
-  label: { fontSize: 13, fontWeight: 600, color: "#374151" },
-  input: {
-    padding: "9px 12px",
-    border: "1px solid #d1d5db",
-    borderRadius: 8,
-    fontSize: 14,
-    color: "#1e293b",
-    outline: "none",
-    transition: "border-color .2s",
-  },
-  select: {
-    padding: "9px 12px",
-    border: "1px solid #d1d5db",
-    borderRadius: 8,
-    fontSize: 14,
-    color: "#1e293b",
-    backgroundColor: "#fff",
-  },
-  textarea: {
-    padding: "9px 12px",
-    border: "1px solid #d1d5db",
-    borderRadius: 8,
-    fontSize: 14,
-    color: "#1e293b",
-    resize: "vertical",
-    fontFamily: "inherit",
-  },
-  formActions: { display: "flex", gap: 12, marginTop: 24 },
-  btnPrimary: {
-    padding: "10px 22px",
-    backgroundColor: "#2563eb",
-    color: "#fff",
-    border: "none",
-    borderRadius: 8,
-    fontSize: 14,
-    fontWeight: 600,
-    cursor: "pointer",
-  },
-  btnSecondary: {
-    padding: "10px 22px",
-    backgroundColor: "#e5e7eb",
-    color: "#374151",
-    border: "none",
-    borderRadius: 8,
-    fontSize: 14,
-    fontWeight: 600,
-    cursor: "pointer",
-  },
-  tableHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 16,
-  },
-  searchInput: {
-    padding: "8px 14px",
-    border: "1px solid #d1d5db",
-    borderRadius: 8,
-    fontSize: 14,
-    width: 260,
-    outline: "none",
-  },
-  tableWrapper: { overflowX: "auto" },
-  table: { width: "100%", borderCollapse: "collapse", fontSize: 14 },
-  theadRow: { backgroundColor: "#f8fafc" },
-  th: {
-    padding: "11px 12px",
-    textAlign: "left",
-    fontWeight: 700,
-    color: "#374151",
-    borderBottom: "2px solid #e5e7eb",
-    whiteSpace: "nowrap",
-  },
-  tbodyRow: { transition: "background .15s" },
-  td: { padding: "10px 12px", color: "#374151", borderBottom: "1px solid #f1f5f9" },
-  tdCenter: {
-    padding: "10px 12px",
-    color: "#374151",
-    borderBottom: "1px solid #f1f5f9",
-    textAlign: "center",
-  },
-  tdSmall: {
-    padding: "10px 12px",
-    color: "#94a3b8",
-    borderBottom: "1px solid #f1f5f9",
-    fontSize: 12,
-    whiteSpace: "nowrap",
-  },
-  emptyRow: { textAlign: "center", padding: 32, color: "#94a3b8" },
-  badgeActive: {
-    backgroundColor: "#dcfce7",
-    color: "#16a34a",
-    padding: "3px 10px",
-    borderRadius: 20,
-    fontSize: 12,
-    fontWeight: 600,
-  },
-  badgeInactive: {
-    backgroundColor: "#fee2e2",
-    color: "#dc2626",
-    padding: "3px 10px",
-    borderRadius: 20,
-    fontSize: 12,
-    fontWeight: 600,
-  },
-  btnEdit: {
-    padding: "5px 12px",
-    backgroundColor: "#fef9c3",
-    color: "#854d0e",
-    border: "1px solid #fde68a",
-    borderRadius: 6,
-    fontSize: 13,
-    cursor: "pointer",
-    marginRight: 6,
-    fontWeight: 600,
-  },
-  btnDelete: {
-    padding: "5px 12px",
-    backgroundColor: "#fee2e2",
-    color: "#dc2626",
-    border: "1px solid #fca5a5",
-    borderRadius: 6,
-    fontSize: 13,
-    cursor: "pointer",
-    fontWeight: 600,
-  },
-  alertError: {
-    backgroundColor: "#fee2e2",
-    color: "#dc2626",
-    padding: "12px 16px",
-    borderRadius: 8,
-    marginBottom: 16,
-    fontSize: 14,
-    border: "1px solid #fca5a5",
-  },
-  alertSuccess: {
-    backgroundColor: "#dcfce7",
-    color: "#16a34a",
-    padding: "12px 16px",
-    borderRadius: 8,
-    marginBottom: 16,
-    fontSize: 14,
-    border: "1px solid #86efac",
-  },
-  loading: { textAlign: "center", color: "#94a3b8", padding: 32 },
-};
